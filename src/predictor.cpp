@@ -255,7 +255,7 @@ Predictor::Predictor(const std::vector<bool>& vocab,
   fxcm_model_.emplace();
   AddWord();
   AddMatch();
-  AddDoubleIndirect();
+  // EXP10: AddDoubleIndirect() dropped (ANALYSIS #4 ablation)
   AddMixers();
   auxiliary_size_ = 2;
 }
