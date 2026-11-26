@@ -391,7 +391,7 @@ void Predictor::AddMixers() {
   std::cout << "num models " << input_size << "\n";
   layers_[0].SetNumModels(input_size);
 
-  AddMixer(0, manager_.mx9, 0.005); 
+  AddMixer(0, manager_.mx9, 0.0049); 
   AddMixer(0, manager_.mx10, 0.0005); 
   AddMixer(0, manager_.mx11, 0.005); 
   AddMixer(0, manager_.mx12, 0.0005); 
