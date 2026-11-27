@@ -393,7 +393,7 @@ void Predictor::AddMixers() {
 
   AddMixer(0, manager_.mx9, 0.005); 
   AddMixer(0, manager_.mx10, 0.0005); 
-  AddMixer(0, manager_.mx11, 0.005); 
+  AddMixer(0, manager_.mx11, 0.0049); 
   AddMixer(0, manager_.mx12, 0.0005); 
   AddMixer(0, manager_.mx13, 0.005); 
   AddMixer(0, manager_.mxx, 0.001);
