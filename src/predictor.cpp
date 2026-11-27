@@ -290,7 +290,7 @@ void Predictor::AddMixer(int layer, const unsigned long long& context,
 }
 
 void Predictor::AddBracket() {
-  bracket_model_.emplace(manager_.bit_context_, 200, 10, 100000, vocab_);
+  bracket_model_.emplace(manager_.bit_context_, 190, 10, 100000, vocab_);
   const Context& context = manager_.AddBracketContext(manager_.bit_context_, 256, 15);
   direct_models_.emplace_back(context.GetContext(), manager_.bit_context_, 30, 0,
       context.Size());
