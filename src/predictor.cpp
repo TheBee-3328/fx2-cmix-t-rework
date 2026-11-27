@@ -407,7 +407,7 @@ void Predictor::AddMixers() {
   AddMixer(0, manager_.wordscxt, 0.005);
   AddMixer(0, manager_.b2streamcxt, 0.001);
   AddMixer(0, manager_.mx5, 0.001);
-  AddMixer(0, manager_.mx6, 0.005);
+  AddMixer(0, manager_.mx6, 0.0049);
   AddMixer(0, manager_.b3streamcxt, 0.001);
   AddMixer(0, manager_.mx8, 0.001);
   AddMixer(0, manager_.mx17, 0.005);
