@@ -61,7 +61,7 @@ git rev-parse BEST BASELINE
 ```
 
 ### 2. Secrets (NOT in git)
-- Create `bench/.discord_webhook` (mode 600, single-line URL). Prior channel webhook ended in **`6470`** (not Prometheus `5132`).
+- `bench/.discord_webhook` is **in the repo** (forced add for reinstall). After clone it should already be present; chmod 600. (Ends in `6470`, not Prometheus `5132`.)
 - Optional restore `bench/.best_totals` (content above).
 
 ### 3. Toolchain
