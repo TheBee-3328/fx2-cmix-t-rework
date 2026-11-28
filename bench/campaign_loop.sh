@@ -4,6 +4,7 @@
 set -uo pipefail
 export LC_ALL=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export PATH="$ROOT/bench/.localbin:$PATH"
 cd "$ROOT"
 # Single-instance guard (prevents dual start_exp races that un-patch mid-build)
 mkdir -p bench
@@ -69,7 +70,7 @@ alive_hold() {
   pgrep -f "run.sh --holdout --label ${CURRENT_LABEL}" >/dev/null 2>&1
 }
 alive_cmix() {
-  pgrep -f '/cmix ' >/dev/null 2>&1
+  pgrep -f 'fx2-cmix-t-rework/cmix ' >/dev/null 2>&1
 }
 
 detail_tail() {
@@ -546,6 +547,162 @@ PY
   echo "$(date -Iseconds) STARTED exp11" | tee -a bench/campaign.log
 }
 
+start_exp12() {
+  CURRENT_EXP=exp12
+  CURRENT_LABEL=exp12
+  CURRENT_BRANCH=exp/sse-micro-12
+  if alive_run || alive_cmix; then
+    echo "$(date -Iseconds) start_exp12 skipped (run already alive)" | tee -a bench/campaign.log
+    PHASE=slices
+    write_state
+    return
+  fi
+  git checkout master 2>/dev/null || true
+  git checkout -B "$CURRENT_BRANCH" 2>/dev/null || git checkout "$CURRENT_BRANCH"
+  # Half-step from EXP05 toward EXP08 overshoot: −48/−40 → −24/−20
+  python3 - <<'PY' || { echo "$(date -Iseconds) EXP12 patch FAILED" | tee -a bench/campaign.log; return 1; }
+from pathlib import Path
+p = Path('src/mixer/sse.cpp')
+t = p.read_text()
+t2 = t.replace('static const int M_x1W0 = (7648-48) * (1);',
+               'static const int M_x1W0 = (7648-24) * (1);')
+t2 = t2.replace('static const int M_x2W0 = (2560-40) * (1);',
+                'static const int M_x2W0 = (2560-20) * (1);')
+if t2 == t:
+    if 'M_x1W0 = (7648-24)' in t:
+        print('already patched')
+    else:
+        raise SystemExit('SSE micro patch markers not found')
+else:
+    p.write_text(t2)
+    print('SSE micro -24/-20')
+PY
+  git add src/mixer/sse.cpp 2>/dev/null || true
+  git commit -m "EXP12: SSE micro opposite -24/-20 from EXP05" >/dev/null 2>&1 || true
+  if command -v nix-shell >/dev/null 2>&1; then
+    nix-shell -p clang llvm gnumake upx --run './bench/build.sh' >>"bench/${CURRENT_LABEL}_build.log" 2>&1 \
+      || ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  else
+    ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  fi
+  grep -q 'M_x1W0 = (7648-24)' src/mixer/sse.cpp \
+    || { echo "$(date -Iseconds) EXP12 abort: patch missing after build" | tee -a bench/campaign.log; return 1; }
+  rm -rf bench/work bench/holdout_work
+  mkdir -p bench/work bench/holdout_work
+  PHASE=slices
+  write_state
+  nohup env LC_ALL=C ./bench/run.sh --label "$CURRENT_LABEL" >>"bench/${CURRENT_LABEL}_run.log" 2>&1 &
+  echo "$(date -Iseconds) STARTED exp12" | tee -a bench/campaign.log
+}
+
+start_exp13() {
+  CURRENT_EXP=exp13
+  CURRENT_LABEL=exp13
+  CURRENT_BRANCH=exp/mx9-lr-13
+  if alive_run || alive_cmix; then
+    echo "$(date -Iseconds) start_exp13 skipped (run already alive)" | tee -a bench/campaign.log
+    PHASE=slices
+    write_state
+    return
+  fi
+  git checkout master 2>/dev/null || true
+  git checkout -B "$CURRENT_BRANCH" 2>/dev/null || git checkout "$CURRENT_BRANCH"
+  # Single hottest mixer only (EXP09 cut all 0.005s and hurt)
+  python3 - <<'PY' || { echo "$(date -Iseconds) EXP13 patch FAILED" | tee -a bench/campaign.log; return 1; }
+from pathlib import Path
+p = Path('src/predictor.cpp')
+t = p.read_text()
+old = 'AddMixer(0, manager_.mx9, 0.005);'
+new = 'AddMixer(0, manager_.mx9, 0.0049);'
+if old not in t:
+    if new in t:
+        print('already patched')
+    else:
+        raise SystemExit('mx9 LR marker not found')
+else:
+    p.write_text(t.replace(old, new, 1))
+    print('mx9 LR 0.005→0.0049')
+PY
+  git add src/predictor.cpp 2>/dev/null || true
+  git commit -m "EXP13: mx9 LR 0.005→0.0049 only" >/dev/null 2>&1 || true
+  if command -v nix-shell >/dev/null 2>&1; then
+    nix-shell -p clang llvm gnumake upx --run './bench/build.sh' >>"bench/${CURRENT_LABEL}_build.log" 2>&1 \
+      || ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  else
+    ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  fi
+  grep -q 'AddMixer(0, manager_.mx9, 0.0049);' src/predictor.cpp \
+    || { echo "$(date -Iseconds) EXP13 abort: patch missing after build" | tee -a bench/campaign.log; return 1; }
+  rm -rf bench/work bench/holdout_work
+  mkdir -p bench/work bench/holdout_work
+  PHASE=slices
+  write_state
+  nohup env LC_ALL=C ./bench/run.sh --label "$CURRENT_LABEL" >>"bench/${CURRENT_LABEL}_run.log" 2>&1 &
+  echo "$(date -Iseconds) STARTED exp13" | tee -a bench/campaign.log
+}
+
+start_exp14() {
+  CURRENT_EXP=exp14
+  CURRENT_LABEL=exp14
+  CURRENT_BRANCH=exp/indirect-ind5-14
+  if alive_run || alive_cmix; then
+    echo "$(date -Iseconds) start_exp14 skipped (run already alive)" | tee -a bench/campaign.log
+    PHASE=slices
+    write_state
+    return
+  fi
+  git checkout master 2>/dev/null || true
+  git checkout -B "$CURRENT_BRANCH" 2>/dev/null || git checkout "$CURRENT_BRANCH"
+  # Partial ablation: drop only ind5 channel (EXP10 full drop rejected)
+  python3 - <<'PY' || { echo "$(date -Iseconds) EXP14 patch FAILED" | tee -a bench/campaign.log; return 1; }
+from pathlib import Path
+p = Path('src/predictor.cpp')
+t = p.read_text()
+old = '''void Predictor::AddDoubleIndirect() {
+  float delta = 400;
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind1,  manager_.bit_context_, delta, manager_.shared_map_);
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind2,  manager_.bit_context_, delta, manager_.shared_map_);
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind3,  manager_.bit_context_, delta, manager_.shared_map_);
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind5,  manager_.bit_context_, delta, manager_.shared_map_);
+}'''
+new = '''void Predictor::AddDoubleIndirect() {
+  float delta = 400;
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind1,  manager_.bit_context_, delta, manager_.shared_map_);
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind2,  manager_.bit_context_, delta, manager_.shared_map_);
+  indirect_ns_models_.emplace_back(manager_.nonstationary_, manager_.ind3,  manager_.bit_context_, delta, manager_.shared_map_);
+  // EXP14: ind5 channel dropped (partial ablation after EXP10 full-drop reject)
+}'''
+if 'EXP14: ind5 channel dropped' in t:
+    print('already patched')
+elif old not in t:
+    raise SystemExit('AddDoubleIndirect ind5 marker not found')
+else:
+    p.write_text(t.replace(old, new, 1))
+    print('dropped DoubleIndirect ind5 only')
+PY
+  git add src/predictor.cpp 2>/dev/null || true
+  git commit -m "EXP14: drop DoubleIndirect ind5 channel only" >/dev/null 2>&1 || true
+  if command -v nix-shell >/dev/null 2>&1; then
+    nix-shell -p clang llvm gnumake upx --run './bench/build.sh' >>"bench/${CURRENT_LABEL}_build.log" 2>&1 \
+      || ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  else
+    ./bench/build.sh >>"bench/${CURRENT_LABEL}_build.log" 2>&1 || true
+  fi
+  grep -q 'EXP14: ind5 channel dropped' src/predictor.cpp \
+    || { echo "$(date -Iseconds) EXP14 abort: patch missing after build" | tee -a bench/campaign.log; return 1; }
+  rm -rf bench/work bench/holdout_work
+  mkdir -p bench/work bench/holdout_work
+  PHASE=slices
+  write_state
+  nohup env LC_ALL=C ./bench/run.sh --label "$CURRENT_LABEL" >>"bench/${CURRENT_LABEL}_run.log" 2>&1 &
+  echo "$(date -Iseconds) STARTED exp14" | tee -a bench/campaign.log
+}
+
+# shellcheck source=exp_starters_15_18.sh
+source "$(dirname "$0")/exp_starters_15_18.sh"
+# shellcheck source=exp_starters_19_23.sh
+source "$(dirname "$0")/exp_starters_19_23.sh"
+
 pick_next() {
   # Ignore stale freeze files — DRIVER owns continuity (CEO may re-freeze via explicit ask)
   if [[ -f bench/.campaign_freeze ]]; then
@@ -563,6 +720,18 @@ pick_next() {
     exp08) start_exp09 ;;
     exp09) start_exp10 ;;
     exp10) start_exp11 ;;
+    exp11) start_exp12 ;;
+    exp12) start_exp13 ;;
+    exp13) start_exp14 ;;
+    exp14) start_exp15 ;;
+    exp15) start_exp16 ;;
+    exp16) start_exp17 ;;
+    exp17) start_exp18 ;;
+    exp18) start_exp19 ;;
+    exp19) start_exp20 ;;
+    exp20) start_exp21 ;;
+    exp21) start_exp22 ;;
+    exp22) start_exp23 ;;
     *)
       PHASE=idle
       write_state
@@ -614,3 +783,5 @@ while true; do
   # Soft watchdog: if PHASE slices/holdout and nothing alive for this label, ensure_* handles relaunch
   sleep 60
 done
+
+# --- patched: never reached if file already has functions; see start_exp15_once ---

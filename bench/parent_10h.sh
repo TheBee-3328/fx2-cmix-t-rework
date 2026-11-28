@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Parent orchestrate+monitor. Discord: rare human milestones only. Soft-restarts are silent.
+export PATH="$(cd "$(dirname "$0")" && pwd)/.localbin:$PATH"
 set -uo pipefail
 export LC_ALL=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,6 +40,18 @@ human_name() {
     exp09) echo "Fine L0 mixer learning-rate down" ;;
     exp10) echo "Drop double-indirect contexts" ;;
     exp11) echo "PPMD order 25 to 24" ;;
+    exp12) echo "SSE micro opposite nudge" ;;
+    exp13) echo "mx9 learning-rate fine tune" ;;
+    exp14) echo "Drop double-indirect ind5 only" ;;
+    exp15) echo "Bracket model limit nudge" ;;
+    exp16) echo "mx11 learning-rate fine tune" ;;
+    exp17) echo "SSE mid opposite nudge" ;;
+    exp18) echo "Drop double-indirect ind3" ;;
+    exp19) echo "SSE beyond best -56/-44" ;;
+    exp20) echo "Bracket model limit up 210" ;;
+    exp21) echo "mx6 learning-rate fine tune" ;;
+    exp22) echo "Drop double-indirect ind2" ;;
+    exp23) echo "PPMD order 25 to 26" ;;
     *) echo "$lab" ;;
   esac
 }
@@ -46,8 +59,18 @@ human_name() {
 announce_once() {
   local key="$1"; shift
   grep -qxF "$key" "$SEEN" 2>/dev/null && return 0
+  if [[ -z "${DISCORD_WEBHOOK:-}" ]]; then
+    echo "$(date -Iseconds) discord SKIP (no webhook): $key" >> bench/parent_10h.log
+    return 0
+  fi
+  local out rc
+  out=$(python3 bench/status_discord.py "$@" 2>&1) && rc=0 || rc=$?
+  if [[ $rc -ne 0 ]]; then
+    echo "$(date -Iseconds) discord FAIL $key: $out" >> bench/parent_10h.log
+    return 0
+  fi
   echo "$key" >>"$SEEN"
-  python3 bench/status_discord.py "$@" >/dev/null 2>&1 || true
+  echo "$(date -Iseconds) discord OK $key" >> bench/parent_10h.log
 }
 
 # Never Discord about restarts. Cooldown so we don't fork-bomb.
@@ -89,7 +112,7 @@ while true; do
   AR=0; AH=0; AC=0
   pgrep -f "run.sh --label ${LABEL}" >/dev/null 2>&1 && AR=1
   pgrep -f "run.sh --holdout --label ${LABEL}" >/dev/null 2>&1 && AH=1
-  pgrep -f '/cmix ' >/dev/null 2>&1 && AC=1
+  pgrep -f 'fx2-cmix-t-rework/cmix ' >/dev/null 2>&1 && AC=1
   EXP_S=$(python3 -c "import csv; r=[x for x in csv.DictReader(open('bench/results.csv')) if x.get('label')=='$LABEL' and x.get('set')=='slices']; print(r[-1]['total_comp_bytes'] if r else '')" 2>/dev/null || true)
   EXP_H=$(python3 -c "import csv; r=[x for x in csv.DictReader(open('bench/holdout_results.csv')) if x.get('label')=='$LABEL' and x.get('set')=='holdout']; print(r[-1]['total_comp_bytes'] if r else '')" 2>/dev/null || true)
   LEFT=$(( (END_AT - NOW) / 60 ))

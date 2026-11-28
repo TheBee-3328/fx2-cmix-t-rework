@@ -78,11 +78,11 @@ run_measured() {
   # Prefer GNU time (Nix: $(command -v time) may be the binary; bash builtin
   # has no -v). Fall back to wall-clock only.
   local TIME_BIN=""
-  if [[ -x /usr/bin/time ]] && /usr/bin/time -v true >/dev/null 2>&1; then
-    TIME_BIN=/usr/bin/time
-  elif command -v time >/dev/null 2>&1 && \
-       env time -v true >/dev/null 2>&1; then
+  # Prefer GNU time from PATH (bench/.localbin or nix); /usr/bin/time is often absent.
+  if command -v time >/dev/null 2>&1 && env time -v true >/dev/null 2>&1; then
     TIME_BIN="env time"
+  elif [[ -x /usr/bin/time ]] && /usr/bin/time -v true >/dev/null 2>&1; then
+    TIME_BIN=/usr/bin/time
   fi
   if [[ -n "$TIME_BIN" ]]; then
     local tmp

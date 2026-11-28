@@ -1,11 +1,8 @@
-# Status — STOPPED / ready to move
+# STATUS (compact) — frozen for host reinstall 2026-11-28
 
-**Best:** EXP05 accepted — screening **1626996** · holdout **524882** (SSE opposite −48/−40 on master `d4d43f8`)
-
-**Last finished:** EXP09 rejected (mx9 LR fine-tune; screening +89, holdout +25)
-
-**Note:** EXP10 briefly started then aborted for migration (no result).
-
-**Orchestrators:** stopped. See **HANDOFF.md**.
-
-**Next on new host:** EXP10 drop AddDoubleIndirect (fresh start)
+BEST: EXP05 SSE −48/−40 | **1626996** / **524882** | tag `BEST@d4d43f8` | RT=OK  
+BASELINE: **1627084** / **524904** | tag `BASELINE@05691a9` | Δ **−88 / −22**  
+NOW: **idle** after EXP23 reject — queue empty, refill `IDEAS.md` then EXP24+  
+REJECTED: EXP06–23  
+See `HANDOFF.md` to resume on a new machine.  
+NEVER move BASELINE; never lose BEST; no accept without RT+holdout.

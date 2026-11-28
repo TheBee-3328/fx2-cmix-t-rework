@@ -795,3 +795,148 @@
 - EXP09 reject confirmed: slices=1627085 (d+89) holdout=524907 (d+25) rt=1 rss_ok
 - Cleared STOPPED_BY_USER freeze; resumed EXP10 AddDoubleIndirect drop on SSE best
 - Best remains 1626996 / 524882
+
+## 2026-11-26 — resume on new host / EXP10 start
+- Reconstructed missing WINNER_ORCHESTRATOR.md, IDEAS.md, DIAG.md from harness + measurements
+- Tagged BASELINE@05691a9 and BEST@d4d43f8 (no move of existing)
+- EXP10: drop AddDoubleIndirect() on exp/indirect-drop-10; screening launch
+
+## exp10 — reject
+- slices: 1627612 (best 1626996, delta 616)
+- holdout: 525028 (best 524882, delta 146)
+- rt=1 rss_ok=1
+- branch: exp/indirect-drop-10
+
+## 2026-11-26 — EXP10 reject (completed on resume host)
+- slices=**1627612** (best 1626996, d+616) rt=1 rss=5812016
+- holdout=**525028** (best 524882, d+146) rt=1 rss=5810256
+- Drop AddDoubleIndirect() — both sets worse; master unchanged (EXP05 best)
+- Harness: fixed missing python3 PATH + false alive_cmix from bwrap path
+- EXP11 started immediately (PPMD order 25→24)
+
+## exp11 — reject
+- slices: 1627091 (best 1626996, delta 95)
+- holdout: 524925 (best 524882, delta 43)
+- rt=1 rss_ok=1
+- branch: exp/ppmd-order-11
+- PPMD order 25→24; no beat
+
+## exp11 — reject
+- slices: 1627091 (best 1626996, delta 95)
+- holdout: 524925 (best 524882, delta 43)
+- rt=1 rss_ok=1
+- branch: exp/ppmd-order-11
+
+## exp12 — reject
+- slices: 1627083 (best 1626996, delta 87)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/sse-micro-12
+
+## exp13 — reject
+- slices: 1627086 (best 1626996, delta 90)
+- holdout: 524907 (best 524882, delta 25)
+- rt=1 rss_ok=1
+- branch: exp/mx9-lr-13
+
+## exp14 — reject
+- slices: 1627141 (best 1626996, delta 145)
+- holdout: 524910 (best 524882, delta 28)
+- rt=1 rss_ok=1
+- branch: exp/indirect-ind5-14
+
+## EXP15 slices
+- slices=1627085 (vs best +89, vs base +1) rt=1 rss_ok → holdout running; expect reject
+
+## exp15 — reject
+- slices: 1627085 (best 1626996, delta 89)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/bracket-nudge-15
+
+## EXP15 REJECT
+- slices=1627085 (+89 vs best) holdout=524905 (+23) rt=1 → REJECT
+- next: EXP16 started
+
+## EXP16 slices
+- 1627089 (+93 vs best) → holdout; expect reject
+
+## EXP16 REJECT
+- slices=1627089 (+93) holdout=524907 → REJECT; next queued
+
+## exp16 — reject
+- slices: 1627089 (best 1626996, delta 93)
+- holdout: 524907 (best 524882, delta 25)
+- rt=1 rss_ok=1
+- branch: exp/mx11-lr-16
+
+## EXP16 REJECT
+- slices=1627089 (+93) holdout=524907 (+25) → REJECT
+## EXP17 STARTED
+- SSE mid −36/−30
+
+## EXP17 slices
+- 1627084 (=base, +88 vs best) holdout running
+
+## exp17 — reject
+- slices: 1627084 (best 1626996, delta 88)
+- holdout: 524904 (best 524882, delta 22)
+- rt=1 rss_ok=1
+- branch: exp/sse-mid-17
+
+## EXP17 REJECT
+- slices=1627084 (+88) holdout=524904 (+22) → REJECT (=baseline)
+## EXP18 STARTED drop ind3
+
+## exp18 — reject
+- slices: 1627193 (best 1626996, delta 197)
+- holdout: 524929 (best 524882, delta 47)
+- rt=1 rss_ok=1
+- branch: exp/indirect-ind3-18
+
+## EXP18 REJECT
+- slices=1627193 (+197) holdout=524929 (+47) → REJECT
+## EXP19 STARTED SSE −56/−44
+
+## EXP18 REJECT
+- 1627193 (+197) / 524929 (+47) → REJECT
+## EXP19 recover
+- SSE −56/−44 running (manual recover after failed auto-start)
+
+## exp19 — reject
+- slices: 1627084 (best 1626996, delta 88)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/sse-beyond-19
+
+## EXP19 REJECT
+- 1627084 (+88) / 524905 (+23) → REJECT
+## EXP20 STARTED bracket 210
+
+## exp20 — reject
+- slices: 1627085 (best 1626996, delta 89)
+- holdout: 524906 (best 524882, delta 24)
+- rt=1 rss_ok=1
+- branch: exp/bracket-up-20
+
+## EXP20 REJECT
+- 1627085 (+89) / 524906 (+24) → REJECT
+## EXP21 STARTED mx6 LR (starter fixed)
+
+## exp21 — reject
+- slices: 1627086 (best 1626996, delta 90)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/mx6-lr-21
+
+## exp22 — reject
+- slices: 1627086 (best 1626996, delta 90)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/indirect-ind2-22
+
+## exp23 — reject
+- slices: 1627086 (best 1626996, delta 90)
+- holdout: 524905 (best 524882, delta 23)
+- rt=1 rss_ok=1
+- branch: exp/ppmd-26-23
